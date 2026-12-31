@@ -46,13 +46,13 @@ function faltantes(r, c) { // cada aviso lleva el paso donde se arregla
   const f = [], F = (p, t) => f.push({ p, t });
   r.moldes.forEach((m, i) => { const q = r.moldes.length > 1 ? ` del molde ${i + 1}` : ''; if (!m.nombre) F(1, 'Falta el nombre' + (q || ' del molde')); if (!m.talles.length) F(1, 'Faltan los talles' + q); });
   if (c.metrosIncompletos) F(1, 'Para repartir la tela, poné los metros de todos los moldes');
-  if (!foto) F(2, s.fotoId ? 'La foto de la tizada todavía no cargó' : 'Falta la foto de la tizada');
-  if (!r.largo) F(2, 'Falta el largo de la tizada'); if (!r.ancho) F(2, 'Falta el ancho de la tizada');
-  if (!c.kg) F(3, r.unidad === 'KG' ? 'Faltan los kilos' : 'Faltan los metros'); if (!r.precio) F(3, 'Falta el precio de la tela');
-  if (!c.capas) F(3, 'Faltan las capas de cada color'); if (r.filas.some(x => x.capas && !x.color)) F(3, 'Hay capas sin color');
-  if (r.unidad === 'MTS' && c.kg && c.kgAMts < 0) F(3, `Faltan ${nf(-c.kgAMts, 1)} metros de tela para estas capas`);
-  if (!r.cortador) F(4, 'Falta el precio del corte'); if (!r.moldes[0].taller) F(4, 'Falta el precio del taller');
-  if (!r.numero) F(5, 'Falta el número de remito'); else if (guardados.some(g => g.numero === r.numero && g.id !== s.id)) F(5, `Ya hay otro remito guardado con el número ${r.numero}`);
+  if (!foto) F(1, s.fotoId ? 'La foto de la tizada todavía no cargó' : 'Falta la foto de la tizada');
+  if (!r.largo) F(1, 'Falta el largo de la tizada'); if (!r.ancho) F(1, 'Falta el ancho de la tizada');
+  if (!c.kg) F(2, r.unidad === 'KG' ? 'Faltan los kilos' : 'Faltan los metros'); if (!r.precio) F(2, 'Falta el precio de la tela');
+  if (!c.capas) F(2, 'Faltan las capas de cada color'); if (r.filas.some(x => x.capas && !x.color)) F(2, 'Hay capas sin color');
+  if (r.unidad === 'MTS' && c.kg && c.kgAMts < 0) F(2, `Faltan ${nf(-c.kgAMts, 1)} metros de tela para estas capas`);
+  if (!r.cortador) F(3, 'Falta el precio del corte'); if (!r.moldes[0].taller) F(3, 'Falta el precio del taller');
+  if (!r.numero) F(4, 'Falta el número de remito'); else if (guardados.some(g => g.numero === r.numero && g.id !== s.id)) F(4, `Ya hay otro remito guardado con el número ${r.numero}`);
   return f;
 }
 
@@ -159,12 +159,12 @@ const SIM = {
 
 /* ---------- pasos ---------- */
 function irA(n, arriba = true) {
-  paso = Math.min(5, Math.max(1, n)); document.body.dataset.paso = paso;
+  paso = Math.min(4, Math.max(1, n)); document.body.dataset.paso = paso;
   document.querySelectorAll('[data-paso-de]').forEach(e => { e.hidden = +e.dataset.pasoDe !== paso; });
-  $('atras').hidden = paso === 1; $('sigue').hidden = paso === 5; $('guardar').hidden = $('pdf').hidden = paso !== 5;
+  $('atras').hidden = paso === 1; $('sigue').hidden = paso === 4; $('guardar').hidden = $('pdf').hidden = paso !== 4; if (paso === 1) verTizada(); if (paso === 3 && !num(s.cortador, true)) $('dCorte').open = true;
   if ($('msg').lastElementChild.hidden) $('msg').hidden = true; marcarPasos(); if (arriba) scrollTo(0, 0); borrador();
 }
-function marcarPasos() { const f = ultimo ? faltantes(ultimo.r, ultimo.c) : []; document.querySelectorAll('[data-ir]').forEach(b => { const n = +b.dataset.ir; if (!b.closest('#pasos')) return; n === paso ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.classList.toggle('listo', n < 5 && !f.some(x => x.p === n)); }); }
+function marcarPasos() { const f = ultimo ? faltantes(ultimo.r, ultimo.c) : []; document.querySelectorAll('[data-ir]').forEach(b => { const n = +b.dataset.ir; if (!b.closest('#pasos')) return; n === paso ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.classList.toggle('listo', n < 4 && !f.some(x => x.p === n)); }); }
 
 /* ---------- pantalla ---------- */
 const opciones = (id, a) => { const v = [...new Map(a.filter(Boolean).map(x => [x.toLowerCase(), x])).values()]; $(id).innerHTML = v.map(x => `<option value="${esc(x)}">`).join(''); };
@@ -173,13 +173,22 @@ function listas() {
   opciones('dMoldes', [...guardados.flatMap(g => g.moldes.map(m => m.nombre)).filter(m => LISTAS.moldes.includes(m) || !cod.has(codigo(m))), ...LISTAS.moldes]); opciones('dTelas', [...LISTAS.telas, ...mios.map(g => g.tela)]);
   opciones('dColores', [...LISTAS.colores, ...mios.flatMap(g => (g.filas || []).map(f => f.color))]); opciones('dTalleres', pagos.map(x => x.quien));
 }
+// Paso 1: primero la lista de tizadas; elegida una, se ve el resumen y cada cosa se corrige con su lápiz
+let eligiendo = false, manual = false, medAbierto = false, nombreT = ''; const edM = new Set();
+const sinNada = () => !foto && !s.fotoId && !s.largo && !manual && s.moldes.every(m => !m.nombre && !m.talles.length);
+function verTizada() {
+  const nada = sinNada(), lista = eligiendo || nada; $('elegir').hidden = paso !== 1 || !lista; $('elegida').hidden = paso !== 1 || lista; $('volverT').hidden = nada; $('sigue').disabled = paso === 1 && lista;
+  const falta = !s.largo || !s.ancho, ab = medAbierto || falta; $('medEdit').hidden = !ab; $('lapizMed').hidden = falta; $('lapizMed').setAttribute('aria-expanded', ab); $('tituloT').textContent = nombreT || 'Tizada';
+  $('medidas').innerHTML = [['Largo', s.largo], ['Ancho', s.ancho], ['Aprov.', s.aprov && s.aprov + '%']].map(([k, v]) => `<span>${k}<b>${esc(v || '–')}</b></span>`).join(''); }
 const tallesDe = m => { const extra = m.talles.map(t => t.t).filter(t => !CURVAS[m.curva].includes(t));
   return [...CURVAS[m.curva], ...extra].map(t => { const x = m.talles.find(a => a.t === t);
     return `<div class="${x ? 'on' : ''}"><button class="n" data-t="${esc(t)}" data-d="1" aria-pressed="${!!x}" aria-label="Talle ${esc(t)}${x ? `, por ${x.n}. Tocá para sumar` : ''}">${esc(t)}${x ? `<b>×${x.n}</b>` : ''}</button>${x ? `<button class="x" data-t="${esc(t)}" data-d="-1" aria-label="Bajar talle ${esc(t)}">−</button>` : ''}</div>`; }).join(''); };
-function talles(i) { const m = s.moldes[i], e = document.querySelector(`[data-molde="${i}"]`); e.querySelector('.seg').innerHTML = Object.keys(CURVAS).map(c => `<button data-cv="${c}" aria-pressed="${m.curva === c}" style="padding:0 4px">${c}</button>`).join(''); e.querySelector('.tal').innerHTML = tallesDe(m); }
+function talles(i) { const m = s.moldes[i], e = document.querySelector(`[data-molde="${i}"]`); e.querySelector('.seg').innerHTML = Object.keys(CURVAS).map(c => `<button data-cv="${c}" aria-pressed="${m.curva === c}" style="padding:0 4px">${c}</button>`).join(''); e.querySelector('.tal').innerHTML = tallesDe(m); e.querySelector('.tipo summary').textContent = 'Tipo de talle: ' + m.curva;
+  e.querySelector('h3').innerHTML = `${esc(m.nombre || 'Molde sin nombre')}<small>${m.curva === 'Número' ? 'Talles por número' : 'Talles de ' + m.curva.toLowerCase()}</small>`; e.querySelector('.ver').innerHTML = m.talles.map(t => `<span>${esc(t.t)}${t.n > 1 ? `<b>×${t.n}</b>` : ''}</span>`).join(''); }
 function moldes() {
   const n = s.moldes.length, I = (i, k, l, x = 'inputmode="decimal"') => `<label>${l}<input id="m${i}${k}" data-m="${i}" data-mk="${k}" ${x} autocomplete="off" value="${esc(s.moldes[i][k])}"></label>`;
-  $('moldes').innerHTML = s.moldes.map((m, i) => `<div class="molde" data-molde="${i}"><div class="nom">${I(i, 'nombre', n > 1 ? `Molde ${i + 1}` : 'Molde', 'list="dMoldes" placeholder="Escribí el número o el nombre"')}${n > 1 ? `<button class="quitar" data-qm="${i}" aria-label="Quitar molde ${i + 1}">×</button>` : ''}</div><div class="rep"></div><div class="seg"></div><div class="tal"></div>${i ? `<label class="chk vcolla"><input type="checkbox" id="m${i}colla" data-m="${i}" data-mc="colla" ${m.colla ? 'checked' : ''}>Este molde lleva collareta</label><label class="chk"><input type="checkbox" id="m${i}sinOtros" data-m="${i}" data-mc="sinOtros" ${m.sinOtros ? 'checked' : ''}>Este molde no lleva el adicional (elástico)</label>` : ''}</div>`).join('');
+  s.moldes.forEach(m => { if (!m.nombre || !m.talles.length) edM.add(m.id); }); const ab = m => edM.has(m.id); $('masCosas').hidden = !s.moldes.some(ab);
+  $('moldes').innerHTML = s.moldes.map((m, i) => `<div class="molde" data-molde="${i}"><div class="cab"><h3></h3><button class="lapiz" data-lapiz="${i}" aria-expanded="${ab(m)}" aria-label="${ab(m) ? 'Listo' : 'Corregir este molde y sus talles'}"></button></div><div class="ver" ${ab(m) ? 'hidden' : ''}></div><div class="editor" ${ab(m) ? '' : 'hidden'}><div class="nom">${I(i, 'nombre', n > 1 ? `Molde ${i + 1}` : 'Molde', 'list="dMoldes" placeholder="Escribí el número o el nombre"')}${n > 1 ? `<button class="quitar" data-qm="${i}" aria-label="Quitar molde ${i + 1}">×</button>` : ''}</div><div class="rep"></div><div class="tal"></div><p class="nota">Tocá un talle para sumarlo (×2, ×3). Con − lo bajás.</p><details class="tipo"><summary></summary><div class="seg"></div></details>${i ? `<label class="chk vcolla"><input type="checkbox" id="m${i}colla" data-m="${i}" data-mc="colla" ${m.colla ? 'checked' : ''}>Este molde lleva collareta</label><label class="chk"><input type="checkbox" id="m${i}sinOtros" data-m="${i}" data-mc="sinOtros" ${m.sinOtros ? 'checked' : ''}>Este molde no lleva el adicional (elástico)</label>` : ''}</div></div>`).join('');
   s.moldes.forEach((_, i) => talles(i)); $('masMolde').hidden = n >= MAXM; $('reparto').hidden = n < 2; if (s.moldes.some(m => m.metros)) $('reparto').open = true;
   $('metros').innerHTML = s.moldes.map((m, i) => I(i, 'metros', `Metros molde ${i + 1}`)).join('');
   $('talleres').innerHTML = s.moldes.map((m, i) => `<div class="g" style="margin-top:12px">${I(i, 'tallerNombre', n > 1 ? `Taller molde ${i + 1}` : 'Taller', 'list="dTalleres"')}${I(i, 'taller', 'Precio por unidad $')}</div><div class="sug" id="sT${i}"></div><div class="sug" id="sO${i}"></div>`).join('') + (n > 1 ? '<p class="nota">Si un molde queda sin precio, se cuenta al precio del primero.</p>' : '');
@@ -191,16 +200,16 @@ function filas() {
   $('masColor').disabled = s.filas.length >= MAXC;
 }
 function pintarFoto() {
-  $('fotoIn').innerHTML = foto ? `<img src="${esc(foto.src)}" alt="Tizada">` : s.fotoId ? 'Cargando la foto…' : '<b>Arrastrá la tizada de Audaces o su foto</b>o tocá acá para elegir la foto. También podés pegarla con Ctrl+V.';
+  $('fotoIn').innerHTML = foto ? `<img src="${esc(foto.src)}" alt="Tizada">` : s.fotoId ? 'Cargando la foto…' : '<b>Sin imagen</b>Tocá acá para poner la foto de la tizada.'; $('foto').classList.toggle('hay', !!foto); $('foto').classList.remove('grande');
   $('fotoBtns').hidden = !foto; $('lectura').textContent = '';
 }
 const campos = () => { document.querySelectorAll('[data-k]').forEach(e => { e.value = s[e.dataset.k] ?? ''; }); document.querySelectorAll('[data-c]').forEach(e => { e.checked = !!s[e.dataset.c]; }); };
 function todo() {
-  campos();   $('dColla').open = !!s.collaMts; moldes(); filas(); pintarFoto(); calc();
+  campos();   $('dColla').open = !!s.collaMts || s.porColor; moldes(); filas(); pintarFoto(); calc();
 }
 let ultimo;
 function calc() {
-  const r = datos(), c = calcular(r); ultimo = { r, c };
+  const r = datos(), c = calcular(r); ultimo = { r, c }; verTizada(); $('resCorte').textContent = `Corte ${plata(r.cortador || 0)}, gastos ${plata(r.gastos || 0)}${r.otros ? `, ${s.otrosNombre || 'adicional'} ${plata(r.otros)}` : ', sin adicional'}`;
   $('fecha').value = r.fecha; const kg = s.unidad === 'KG';
   document.querySelectorAll('.vcolla').forEach(e => { e.hidden = !r.collaMts; });
   document.querySelectorAll('[data-u]').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === s.unidad));
@@ -237,7 +246,7 @@ function msg(t, btn, fn, ms = 6000) { clearTimeout(tMsg); $('msg').hidden = fals
 /* ---------- borrador en este dispositivo ---------- */
 let tB; const estado = () => ({ s, foto, tocado, paso });
 function borrador() { clearTimeout(tB); tB = setTimeout(() => { if (!tocado) return; try { localStorage.setItem('remito-borrador', JSON.stringify(estado())); } catch { try { localStorage.setItem('remito-borrador', JSON.stringify({ s, foto: null, tocado, paso })); } catch {} } }, 400); }
-const poner = (e, p) => { aMano.clear(); s = { ...vacio(), ...migrar(e.s) }; telaVista = clave(s.tela); foto = e.foto || null; tocado = !!e.tocado; ajustando = -1; todo(); irA(p || e.paso || 1); if (!foto && s.fotoId) traerFoto(); };
+const poner = (e, p) => { aMano.clear(); s = { ...vacio(), ...migrar(e.s) }; telaVista = clave(s.tela); foto = e.foto || null; tocado = !!e.tocado; ajustando = -1; eligiendo = manual = medAbierto = false; edM.clear(); nombreT = s.id ? 'Remito ' + s.numero : ''; todo(); irA(p || e.paso || 1); if (!foto && s.fotoId) traerFoto(); };
 
 /* ---------- foto ---------- */
 async function leerFoto(blob) {
@@ -247,17 +256,25 @@ async function leerFoto(blob) {
     return { src: cv.toDataURL('image/jpeg', 0.88), w: cv.width, h: cv.height }; } finally { URL.revokeObjectURL(src); }
 }
 // La tizada de Audaces trae todo: medidas, moldes, talles y las piezas para dibujarla
-async function ponerTizada(file) {
+// Con el número de cada molde se rellena lo último que se pagó: taller de cada uno y tela. No pisa lo escrito a mano
+let telaAuto = ''; const telaYa = () => clave(s.tela) + '/' + s.precio;
+function rellenar() {
+  const es = m => { const c = clave(codigo(m.nombre)), n = clave(m.nombre); return (x, nom) => x.id !== s.id && (c ? x.cod === c : clave(nom) === n); }, puse = [], sin = [];
+  s.moldes.forEach(m => { if (m.taller) return; const e = es(m), x = pagos.find(q => e(q, q.molde)); if (!x) return sin.push(sinCodigo(m.nombre) || m.nombre); m.taller = nf(x.precio); if (x.quien && !m.tallerNombre) m.tallerNombre = x.quien; puse.push(`${s.moldes.length > 1 ? (sinCodigo(m.nombre) || m.nombre) + ', taller' : 'Taller'} ${x.quien ? x.quien + ' ' : ''}${plata(x.precio)} (remito ${x.numero})`); });
+  if (!s.tela && !s.precio || telaAuto && telaAuto === telaYa()) { s.tela = s.precio = telaAuto = telaVista = ''; let a; for (const m of s.moldes) { const e = es(m); if (a = articulos.find(q => q.tela && q.precioTela && e(q, q.quien))) break; }
+    if (a) { const u = telas.find(q => q.id !== s.id && clave(q.quien) === clave(a.tela) && q.unidad === a.unidad) || { ...a, precio: a.precioTela }; usarTela({ ...u, quien: a.tela }); telaAuto = telaYa(); puse.unshift(`Tela ${a.tela} ${plata(u.precio)} ${u.unidad === 'MTS' ? 'el metro' : 'el kilo'} (remito ${u.numero})`); } }
+  return (puse.length ? `<b>Puse lo último que pagaste. Revisalo:</b><br>${puse.map(esc).join('<br>')}` : '') + (sin.length ? `${puse.length ? '<br>' : ''}Sin precio de taller anterior: ${esc(sin.join(', '))}.` : ''); }
+async function ponerTizada(file, deLista) { // de la lista: queda todo como dice la tizada
   let a; try { a = leerAmk(await file.arrayBuffer()); } catch (e) { return msg(e instanceof RangeError ? 'No pude leer esa tizada. Puede estar incompleta.' : e.message); }
   const antes = structuredClone(estado()), n = /^\s*(\d{3,4})(?!\d)/.exec(file.name)?.[1], limpio = x => { const z = nf(x, 3).replace(/(,\d*?)0+$/, '$1'); return z.replace(/,$/, ''); };
   s.largo = nf(a.largo, 2); s.ancho = limpio(a.ancho); s.aprov = nf(a.aprov); if (a.dibujo) { foto = dibujarAmk(a); s.fotoId = ''; }
   const cambiaNum = n && !s.id && !guardados.some(g => g.numero === n); if (cambiaNum) s.numero = n;
   const vacios = s.moldes.every(m => !m.talles.length || m.auto) && a.moldes.length > 0, igual = s.moldes.every(m => !m.nombre) || !s.id;
-  const pone = () => { s.moldes = a.moldes.slice(0, MAXM).map(x => { const m = molde({ nombre: nombreDe(x) }), T = { nombre: m.nombre, talles: x.talles }, p = previo(m); m.curva = tipoDe(T) || p?.m.curva || 'Número'; const o = CURVAS[m.curva], v = q => { const k = o.indexOf(q.t); return k < 0 ? 99 : k; }; m.talles = x.talles.map(q => ({ ...q })).sort((q, w) => v(q) - v(w)); return m; }); s.filas.forEach(f => delete f.o); ajustando = -1; };
-  if (vacios && igual) pone(); tocado = true; todo();
-  const pr = a.moldes.map(m => esc(sinCodigo(nombreDe(m)))).join(', '); $('lectura').innerHTML = `Leí la tizada ${esc(file.name.replace(/\.amk$/i, ''))}: largo ${s.largo}, ancho ${s.ancho}, aprovechamiento ${s.aprov}%, ${nf(a.piezas)} piezas. Moldes: ${pr || 'no encontré'}.${a.dibujo ? '' : ' <b class="aviso">El dibujo de esta no lo pude armar: poné la foto.</b>'}${a.moldes.length > MAXM ? ` <b class="aviso">Trae ${a.moldes.length} moldes y entran ${MAXM}.</b>` : ''} ${vacios && igual ? 'Revisá los talles en el paso Moldes.' : ''}`;
-  if (!(vacios && igual) && a.moldes.length) msg('Puse las medidas. ¿Cambio también los moldes y los talles por los de la tizada?', 'Cambiarlos', () => { const l = $('lectura').innerHTML; pone(); todo(); $('lectura').innerHTML = l; msg('Moldes y talles puestos.', 'Deshacer', () => poner(antes), 10000); }, 20000);
-  else msg('Tizada cargada.', 'Deshacer', () => poner(antes), 10000);
+  const pone = () => { s.moldes = a.moldes.slice(0, MAXM).map(x => { const m = molde({ nombre: nombreDe(x) }), T = { nombre: m.nombre, talles: x.talles }, p = previo(m), ya = s.moldes.find(y => y.nombre && clave(y.nombre) === clave(m.nombre)); if (ya) Object.assign(m, { colla: ya.colla, sinOtros: ya.sinOtros, tallerNombre: ya.tallerNombre, taller: ya.taller }); m.curva = tipoDe(T) || p?.m.curva || 'Número'; const o = CURVAS[m.curva], v = q => { const k = o.indexOf(q.t); return k < 0 ? 99 : k; }; m.talles = x.talles.map(q => ({ ...q })).sort((q, w) => v(q) - v(w)); return m; }); s.filas.forEach(f => delete f.o); ajustando = -1; };
+  const directo = a.moldes.length > 0 && (vacios && igual || deLista && !s.id); let relleno = ''; if (directo) { edM.clear(); pone(); if (!s.id) relleno = rellenar(); } aMano.clear(); eligiendo = medAbierto = false; nombreT = file.name.replace(/\.amk$/i, '').replace(/\s+/g, ' ').trim(); tocado = true; todo(); scrollTo(0, 0);
+  $('lectura').innerHTML = `${a.dibujo ? '' : '<b class="aviso">El dibujo de esta no lo pude armar: poné la foto.</b> '}${a.moldes.length > MAXM ? `<b class="aviso">Trae ${a.moldes.length} moldes y entran ${MAXM}.</b>` : ''}${a.moldes.length ? '' : '<b class="aviso">No encontré los moldes: cargalos a mano.</b>'}${relleno}`;
+  if (!directo && a.moldes.length) msg('Puse las medidas. ¿Cambio también los moldes y los talles por los de la tizada?', 'Cambiarlos', () => { const l = $('lectura').innerHTML; pone(); const q = s.id ? '' : rellenar(); todo(); $('lectura').innerHTML = l + q; msg('Moldes y talles puestos.', 'Deshacer', () => poner(antes), 10000); }, 20000);
+  else { const otro = !s.id && guardados.find(g => g.numero === n); if (otro) msg(`El ${n} ya tiene un remito guardado.`, 'Abrir ese', () => poner({ s: structuredClone(otro), foto: null, tocado: true }, 4), 12000); else msg('Tizada cargada. Revisá los talles.', 'Deshacer', () => poner(antes), 8000); }
 }
 // Tizadas que la PC sube sola: se elige una y se baja recién ahí
 // Se leen de Google Drive (carpeta Tizadas) con el permiso de quien mira. Las últimas quedan copiadas en la página para quien no tenga ese Drive.
@@ -278,9 +295,11 @@ async function copiar() { // de a una, solo las 10 últimas que falten
   try { for (const g of drive.slice(0, 10)) { if (dePC.some(t => t.nombre === g.nombre && t.fecha === g.fecha)) continue; const b64 = await bajarDrive(g.gid); if (b64.length > 250000) continue; const d = { nombre: g.nombre, fecha: g.fecha }; try { const a = leerAmk(bytes(b64).buffer); d.largo = a.largo; d.ancho = a.ancho; d.aprov = a.aprov; } catch { } await db.doc('tizarchivos/' + g.id).set({ b64 }); await db.doc('tizadas/' + g.id).set(d); } } catch (e) { console.error(e); } finally { copiando = false; } }
 function listaPC() { const e = $('dePC'), ult = new Map(); [...enPC()].sort((a, b) => b.fecha - a.fecha).forEach(t => { if (!ult.has(t.nombre)) ult.set(t.nombre, t); }); const a = [...ult.values()]; e.hidden = !a.length && !avisoDrive;
   const con = t => { const n = /^\s*(\d{3,4})(?!\d)/.exec(t.nombre)?.[1]; return n && guardados.some(g => g.numero === n); };
-  e.innerHTML = `${a.length ? `<p>Tus tizadas${drive ? ' de Google Drive' : ''}: tocá una y se carga todo</p>` : ''}${avisoDrive ? `<p>${esc(avisoDrive)}</p>` : ''}<div>${a.slice(0, masPC ? 60 : 4).map(t => `<button data-pc="${esc(t.id)}"><b>${esc(t.nombre)}</b><small>${hace(isoDe(new Date(t.fecha)))}${t.largo ? `, ${nf(t.largo, 2)} × ${nf(t.ancho, 2)} m` : ''}${con(t) ? ', ya tiene remito' : ''}</small></button>`).join('')}</div><div class="row">${a.length > 4 ? `<button data-pc="mas">${masPC ? 'Ver menos' : 'Ver más tizadas'}</button>` : ''}${mcp ? '<button data-pc="drive">Buscar nuevas</button>' : ''}</div>`; }
+  const dib = t => { const d = t.dib; if (!d || !Array.isArray(d.p)) return '<div class="sin">Sin dibujo</div>'; return `<svg viewBox="0 0 ${+d.w || 1} ${+d.h || 1}" stroke="#000" stroke-width="1.5" aria-hidden="true">${d.p.map(([c, z]) => /^[0-9a-f]{6}$/.test(c) && /^[\d ,-]+$/.test(z) ? `<polygon fill="#${c}" points="${z}"/>` : '').join('')}</svg>`; };
+  const h = `${avisoDrive ? `<p class="nota">${esc(avisoDrive)}</p>` : ''}<div class="tiz">${a.slice(0, masPC ? 60 : 6).map(t => `<button data-pc="${esc(t.id)}">${dib(t)}<span><b>${esc(t.nombre)}</b>${t.largo ? `<i>${nf(t.largo, 2)} × ${nf(t.ancho, 2)} m${t.aprov ? `, ${nf(t.aprov)}%` : ''}</i>` : ''}<small>${hace(isoDe(new Date(t.fecha)))}${con(t) ? ', ya tiene remito' : ''}</small></span></button>`).join('')}</div><div class="row">${a.length > 6 ? `<button data-pc="mas">${masPC ? 'Ver menos' : 'Ver más tizadas'}</button>` : ''}${mcp ? '<button data-pc="drive">Buscar nuevas</button>' : ''}</div>`;
+  if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } $('otra').open = !a.length; }
 async function traerPC(id) { if (id === 'mas') { masPC = !masPC; return listaPC(); } if (id === 'drive') return verDrive(true); if (ocupado) return; const t = enPC().find(x => x.id === id); if (!t) return; ocupado = true; msg('Trayendo la tizada…');
-  try { let b = t.gid ? await bajarDrive(t.gid) : (await db.doc('tizarchivos/' + id).get()).data()?.b64; if (!b) throw new Error('no está el archivo'); await ponerTizada(new File([bytes(b)], t.nombre + '.amk')); } catch (e) { console.error(e); msg('No pude traer esa tizada: ' + (e.message || e)); } finally { ocupado = false; } }
+  try { let b = t.gid ? await bajarDrive(t.gid) : (await db.doc('tizarchivos/' + id).get()).data()?.b64; if (!b) throw new Error('no está el archivo'); await ponerTizada(new File([bytes(b)], t.nombre + '.amk'), true); } catch (e) { console.error(e); msg('No pude traer esa tizada: ' + (e.message || e)); } finally { ocupado = false; } }
 function nombreDe(x) { // el archivo .ads se llama igual que el molde en la lista
   const r = x.ruta.split('\\').pop().replace(/\.\w{3}$/, ''), todos = [...guardados.flatMap(g => g.moldes.map(m => m.nombre)), ...LISTAS.moldes], k = clave(r), c = /^\d+/.exec(r)?.[0];
   return todos.find(n => clave(n) === k) || (c && todos.find(n => codigo(n) === c && k.startsWith(clave(n)))) || r || x.nombre; }
@@ -288,7 +307,7 @@ const esAmk = f => /\.amk$/i.test(f?.name || '');
 async function ponerFoto(file) {
   if (esAmk(file)) return ponerTizada(file);
   if (!file || !file.type.startsWith('image/')) return msg('Eso no es una imagen. Probá con un JPG o PNG.');
-  try { foto = await leerFoto(file); s.fotoId = ''; tocado = true; pintarFoto(); calc(); } catch { return msg('No pude abrir esa imagen. Probá con un JPG o PNG.'); }
+  try { foto = await leerFoto(file); s.fotoId = ''; eligiendo = false; tocado = true; pintarFoto(); calc(); } catch { return msg('No pude abrir esa imagen. Probá con un JPG o PNG.'); }
   medir(file);
 }
 async function medir(blob, todas) { // completa largo, ancho y aprovechamiento con lo que dice la foto
@@ -313,7 +332,7 @@ async function traerFoto() {
 
 /* ---------- guardar y PDF ---------- */
 async function guardar() {
-  if (!db) { msg('No se pudo guardar: abrí la página con tu cuenta de Claude iniciada.'); return false; }
+  if (!db) { msg('No se pudo guardar: todavía no hay conexión con la nube.'); return false; }
   if (!cargado) { msg('Todavía estoy cargando los guardados. Probá en unos segundos.'); return false; }
   const { r, c } = ultimo;
   if (!r.numero || !r.moldes[0].nombre) { tocado = true; calc(); msg('Para guardar hacen falta el número y el molde.'); return false; }
@@ -348,6 +367,7 @@ document.addEventListener('change', e => { const d = e.target.dataset; if (d.mk 
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.ir) { panel(); return irA(+d.ir); }
   if (d.pc) return void traerPC(d.pc);
+  if (d.lapiz) { const m = s.moldes[d.lapiz]; if (edM.has(m.id)) { if (!m.nombre || !m.talles.length) return msg(m.nombre ? 'Elegí al menos un talle.' : 'Falta el nombre del molde.'); edM.delete(m.id); } else edM.add(m.id); moldes(); calc(); return document.querySelector(`[data-lapiz="${d.lapiz}"]`).focus(); }
   if (d.calc) return elegir(d.calc, +d.i || 0); if (d.sim) return SIM[d.sim]();
   if (d.vp) { verP = d.vp; return precios(); }
   if (d.masp !== undefined) { const k = verP + d.masp; masP.has(k) ? masP.delete(k) : masP.add(k); return precios(); }
@@ -369,28 +389,30 @@ $('masMolde').onclick = () => { s.moldes.push(molde({ curva: s.moldes[s.moldes.l
 $('masColor').onclick = () => { s.filas.push({}); filas(); calc(); $(`f${s.filas.length - 1}color`).focus(); };
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.dataset?.fk) return; e.preventDefault(); const t = e.target, all = [...document.querySelectorAll('#colores [data-fk]')], n = all[all.indexOf(t) + 1]; if (n) n.focus(); else if (s.filas.length < MAXC) $('masColor').click(); });
 $('archivo').onchange = e => { ponerFoto(e.target.files[0]); e.target.value = ''; };
-$('abrirAmk').onclick = () => $('archivoAmk').click();
+$('abrirAmk').onclick = () => $('archivoAmk').click(); $('abrirFoto').onclick = $('cambiarFoto').onclick = () => $('archivo').click();
+$('aManoT').onclick = () => { manual = true; eligiendo = false; verTizada(); scrollTo(0, 0); }; $('cambiarT').onclick = () => { eligiendo = true; manual = false; verTizada(); scrollTo(0, 0); }; $('volverT').onclick = () => { eligiendo = false; verTizada(); };
+$('lapizMed').onclick = () => { medAbierto = !medAbierto; verTizada(); }; $('foto').onclick = e => { if (foto) { e.preventDefault(); $('foto').classList.toggle('grande'); } };
 $('archivoAmk').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) esAmk(f) || !f.type.startsWith('image/') ? ponerTizada(f) : ponerFoto(f); };
-$('foto').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('archivo').click(); } };
+$('foto').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); foto ? $('foto').classList.toggle('grande') : $('archivo').click(); } };
 $('medir').onclick = () => { const b = atob(foto.src.split(',')[1]); medir(new Blob([Uint8Array.from(b, c => c.charCodeAt(0))], { type: 'image/jpeg' }), true); };
 $('quitarFoto').onclick = () => { const f = foto, id = s.fotoId; foto = null; s.fotoId = ''; pintarFoto(); calc(); msg('Quitaste la foto.', 'Deshacer', () => { foto = f; s.fotoId = id; pintarFoto(); calc(); }); };
 addEventListener('dragover', e => { e.preventDefault(); $('foto').classList.add('sobre'); }); addEventListener('dragleave', () => $('foto').classList.remove('sobre'));
 addEventListener('drop', e => { e.preventDefault(); $('foto').classList.remove('sobre'); if (e.dataTransfer.files[0]) ponerFoto(e.dataTransfer.files[0]); });
 addEventListener('paste', e => { const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); ponerFoto(f); } });
 const limpio = () => { try { localStorage.removeItem('remito-borrador'); } catch {} };
-$('nuevo').onclick = () => { aMano.clear(); const antes = structuredClone(estado()), habia = tocado; s = vacio(); telaVista = ''; foto = null; tocado = false; ajustando = -1; limpio(); todo(); irA(1); if (habia) msg('Empezaste un remito nuevo.', 'Volver al anterior', () => poner(antes), 12000); };
+$('nuevo').onclick = () => { aMano.clear(); const antes = structuredClone(estado()), habia = tocado; s = vacio(); telaVista = telaAuto = ''; foto = null; tocado = eligiendo = manual = medAbierto = false; nombreT = ''; edM.clear(); ajustando = -1; limpio(); todo(); irA(1); if (habia) msg('Empezaste un remito nuevo.', 'Volver al anterior', () => poner(antes), 12000); };
 const PANELES = [['verLista', 'panel'], ['verPrecios', 'pPrecios'], ['verCalc', 'pCalc']];
-const panel = (cual, abrir) => { for (const [b, p] of PANELES) { $(p).hidden = cual !== b || !(abrir || $(p).hidden); $(b).setAttribute('aria-expanded', !$(p).hidden); } lista(); precios(); calculadora(); if (cual) scrollTo(0, 0); };
-$('verCalc').onclick = () => panel('verCalc');
+const panel = (cual, abrir) => { $('pMas').hidden = true; $('verMas').setAttribute('aria-expanded', false); for (const [b, p] of PANELES) { $(p).hidden = cual !== b || !(abrir || $(p).hidden); $(b).setAttribute('aria-expanded', !$(p).hidden); } lista(); precios(); calculadora(); if (cual) scrollTo(0, 0); };
+$('verCalc').onclick = () => panel('verCalc'); $('verMas').onclick = () => { const ver = $('pMas').hidden; panel(); $('pMas').hidden = !ver; $('verMas').setAttribute('aria-expanded', ver); if (ver) scrollTo(0, 0); };
 $('verLista').onclick = () => panel('verLista'); $('verPrecios').onclick = () => panel('verPrecios');
 $('atras').onclick = () => irA(paso - 1); $('sigue').onclick = () => irA(paso + 1);
 let borrar = '';
 function lista() {
   if ($('panel').hidden) return; const q = $('busca').value.toLowerCase(), a = guardados.filter(g => [g.numero, titulo(g), g.tela].join(' ').toLowerCase().includes(q));
-  $('lista').innerHTML = !db ? '<li>No se pudieron cargar los guardados. Abrí la página con tu cuenta de Claude iniciada.</li>' : !cargado ? '<li>Cargando…</li>' : a.length ? a.slice(0, 60).map(g => `<li><div class="d"><b>${esc(g.numero)}</b> ${esc(titulo(g))}<small>${esc((g.fecha || '').split('-').reverse().join('/'))}, ${nf(+g.prendas || 0)} prendas, ${plata(+g.precioFinal || 0)}</small></div><button data-abre="${esc(g.id)}">Abrir</button><button data-calc="${esc(g.id)}">Calcular</button><button data-borra="${esc(g.id)}">${borrar === g.id ? 'Sí, borrar' : 'Borrar'}</button></li>`).join('') + (a.length > 60 ? `<li>Se ven los últimos 60 de ${nf(a.length)}. Para los demás, buscá por número, molde o tela.</li>` : '') : `<li>${q ? 'No hay remitos con esa búsqueda.' : 'Todavía no guardaste ninguno.'}</li>`;
+  $('lista').innerHTML = !db ? '<li>No se pudieron cargar los guardados.</li>' : !cargado ? '<li>Cargando…</li>' : a.length ? a.slice(0, 60).map(g => `<li><div class="d"><b>${esc(g.numero)}</b> ${esc(titulo(g))}<small>${esc((g.fecha || '').split('-').reverse().join('/'))}, ${nf(+g.prendas || 0)} prendas, ${plata(+g.precioFinal || 0)}</small></div><button data-abre="${esc(g.id)}">Abrir</button><button data-calc="${esc(g.id)}">Calcular</button><button data-borra="${esc(g.id)}">${borrar === g.id ? 'Sí, borrar' : 'Borrar'}</button></li>`).join('') + (a.length > 60 ? `<li>Se ven los últimos 60 de ${nf(a.length)}. Para los demás, buscá por número, molde o tela.</li>` : '') : `<li>${q ? 'No hay remitos con esa búsqueda.' : 'Todavía no guardaste ninguno.'}</li>`;
 }
 $('lista').addEventListener('click', async e => { const d = e.target.dataset;
-  if (d.abre) { const antes = structuredClone(estado()), habia = tocado && !s.id; poner({ s: structuredClone(guardados.find(g => g.id === d.abre)), foto: null, tocado: true }, 5); panel('verLista'); if (habia) msg('Abriste un remito guardado.', 'Volver al que estabas', () => poner(antes), 12000); }
+  if (d.abre) { const antes = structuredClone(estado()), habia = tocado && !s.id; poner({ s: structuredClone(guardados.find(g => g.id === d.abre)), foto: null, tocado: true }, 4); panel('verLista'); if (habia) msg('Abriste un remito guardado.', 'Volver al que estabas', () => poner(antes), 12000); }
   if (d.borra) { if (borrar !== d.borra) { borrar = d.borra; return lista(); } borrar = ''; try { const ref = db.doc('remitos/' + d.borra); await (esViejo.has(d.borra) ? ref.set({ borrado: true }) : ref.delete()); if (s.id === d.borra) s.id = ''; msg('Remito borrado.'); } catch (x) { msg('No se pudo borrar: ' + (x.message || x)); } } });
 
 /* ---------- arranque ---------- */

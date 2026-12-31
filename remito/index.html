@@ -63,70 +63,82 @@ h3{font-size:17px;font-weight:800;margin:20px 0 8px}
 .sug p{font-size:14px;color:var(--mut);margin:10px 0 6px}.sug>div{display:flex;flex-wrap:wrap;gap:8px}.sug button{text-align:left;padding:7px 12px;background:var(--soft);line-height:1.25}.sug b{display:block}.sug small{font-weight:500;font-size:14px;color:var(--mut)}#sTela{margin:-6px 0 14px}
 .rep button{margin-top:10px;width:100%;padding:8px 14px}ul.falta li button{border:0;background:none;color:inherit;padding:0;min-height:34px;text-align:left;text-decoration:underline;text-underline-offset:3px}
 #listaP{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:6px 40px}.quien p{margin:0 0 6px}.quien h3{margin-bottom:0;font-size:20px}.quien li{display:grid;grid-template-columns:minmax(0,1fr) auto 104px;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--lin);font-variant-numeric:tabular-nums}.quien li>small{text-align:right}.quien small{font-size:14px;color:var(--mut)}.quien span small{display:block}
-@media(min-width:1040px){aside{top:55px;max-height:calc(100vh - 139px)}}@media(max-width:1039px){body:not([data-paso="5"]) aside{display:none}}
+@media(min-width:1040px){aside{top:55px;max-height:calc(100vh - 139px)}}@media(max-width:1039px){body:not([data-paso="4"]) aside{display:none}}
 @media(max-width:480px){h1{flex-basis:100%}header>div{gap:10px 8px}header button{flex:1 1 auto;padding:0 4px;font-size:14px}#lista .d{flex-basis:100%}#lista button{flex:1}}
-@media(max-width:480px){body[data-paso="5"] #atras{display:none}}
+@media(max-width:480px){body[data-paso="4"] #atras{display:none}}
+.cab{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}.cab h2{margin:0;overflow-wrap:anywhere}.cab button{flex:none}
+.lapiz{width:48px;height:48px;padding:0;display:grid;place-items:center;flex:none}.lapiz::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--lap) center/contain no-repeat;mask:var(--lap) center/contain no-repeat}.lapiz[aria-expanded=true]{width:auto;padding:0 14px;background:var(--ink);color:var(--bg)}.lapiz[aria-expanded=true]::before{content:"Listo";width:auto;height:auto;background:none;-webkit-mask:none;mask:none}
+:root{--lap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17.2V21h3.8L17.8 9.9l-3.7-3.7L3 17.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z'/%3E%3C/svg%3E")}
+.tiz{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.tiz button{display:block;width:100%;padding:0;text-align:left;overflow:hidden}.tiz svg,.tiz .sin{display:block;width:100%;height:auto;background:#fff;border-bottom:1.5px solid var(--lin)}.tiz .sin{padding:26px 12px;color:#625c5b;font-weight:500;text-align:center}.tiz span{display:block;padding:10px 12px}.tiz b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}.tiz i{display:block;font-style:normal;font-size:16px;margin-top:3px}.tiz small{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:2px}.tiz+.row{margin-top:12px}
+#elegida #foto{border-style:solid;border-width:1.5px;padding:0;min-height:90px;background:#fff;color:#141313;overflow:auto;display:block}#elegida #foto b{color:#141313}#elegida #fotoIn{display:block}#elegida #foto:not(.hay){padding:24px 12px}#elegida #foto img{width:100%;max-height:none}#elegida #foto.grande img{width:1500px;max-width:none}
+.med{margin:12px 0 0}#medidas{margin:0;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--mut)}#medidas b{color:var(--ink);font-size:20px;font-weight:800;margin-left:4px}#medEdit{padding:4px 0 14px}#lectura:empty{display:none}
+#elegida .molde{border-top:1px solid var(--lin);padding:14px 0;margin:0}#elegida .molde .cab{margin:0;align-items:start}.molde h3{margin:0;font-size:18px;overflow-wrap:anywhere}.molde h3 small{display:block;font-weight:500;font-size:14px;color:var(--mut)}.ver{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ver span{background:var(--soft);border-radius:6px;padding:7px 12px;font-size:18px;font-weight:800}.ver span b{font-weight:600;color:var(--red);margin-left:5px}.editor{margin-top:10px}.tipo summary{color:var(--mut);font-size:15px}
+#pMas{background:var(--soft);border-bottom:1px solid var(--lin)}#pMas>div{max-width:1360px;margin:auto;padding:14px 16px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}#pMas button{text-align:left;padding:10px 14px}#pMas small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+@media(max-width:480px){section{padding:16px 0}h1{font-size:21px;flex:1 1 100%}header>div{padding:10px 16px}.tal{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #entrada{position:fixed;inset:0;z-index:99;background:#fff;color:#111;display:grid;place-content:center;gap:14px;padding:24px;grid-template-columns:min(100%,320px)}#entrada[hidden]{display:none}#entrada h1{margin:0;font-size:28px;color:#111}#entrada input{width:100%;font-size:18px;padding:12px}#entrada p{margin:0;min-height:1.5em}body.cerrado{overflow:hidden}body.cerrado>:not(#entrada){visibility:hidden}
 </style></head><body class="cerrado">
 <form id="entrada"><h1>Remito de cortes</h1><label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password" autocapitalize="none" required><button id="entrar" class="p">Entrar</button><p id="entradaMsg" role="status"></p></form>
 
-<header><div><h1>Remito de cortes</h1><button id="nuevo">Nuevo</button><button id="verCalc" aria-expanded="false">Calcular</button><button id="verPrecios" aria-expanded="false">Precios</button><button id="verLista" aria-expanded="false">Guardados</button></div></header>
+<header><div><h1>Remito de cortes</h1><button id="nuevo">Nuevo</button><button id="verLista" aria-expanded="false">Guardados</button><button id="verMas" aria-expanded="false">Más</button></div></header>
+<div id="pMas" hidden><div><button id="verCalc" aria-expanded="false"><b>Calcular</b><small>Cuánto me saldría ahora un remito viejo</small></button><button id="verPrecios" aria-expanded="false"><b>Precios</b><small>Lo que fui pagando de taller, tela y corte</small></button><button id="salir" type="button"><b>Salir</b><small>Borra la clave de este equipo</small></button></div></div>
 <div id="panel" hidden><div><label for="busca">Buscar por número, molde o tela</label><input id="busca" type="search" autocomplete="off"><ul id="lista"></ul></div></div>
 <div id="pPrecios" hidden><div><div class="seg"><button data-vp="talleres">Talleres</button><button data-vp="telas">Telas</button><button data-vp="moldes">Moldes</button><button data-vp="cortador">Corte</button></div>
 <label for="buscaP" style="margin-top:12px">Buscar por nombre o molde</label><input id="buscaP" type="search" autocomplete="off"><div id="listaP"></div></div></div>
 <div id="pCalc" hidden><div><h2>¿Cuánto me saldría ahora?</h2><div id="calcIn"></div></div></div>
-<nav id="pasos" aria-label="Pasos"><div><button data-ir="1">Moldes</button><button data-ir="2">Tizada</button><button data-ir="3">Tela</button><button data-ir="4">Costos</button><button data-ir="5">Revisar</button></div></nav>
+<nav id="pasos" aria-label="Pasos"><div><button data-ir="1">Tizada</button><button data-ir="2">Tela</button><button data-ir="3">Costos</button><button data-ir="4">Listo</button></div></nav>
 <main><div id="form">
 
 
-<section data-paso-de="1"><h2>Moldes y talles</h2><div id="moldes"></div>
-<p class="nota">Tocá un talle para agregarlo. Si va doble, tocalo otra vez: ×2, ×3. Con − lo bajás o lo sacás.</p>
-<div class="row" style="margin-top:12px"><button id="masMolde">Agregar otro molde</button></div>
-<details id="reparto" hidden style="margin-top:10px"><summary>Repartir la tela según los metros de cada molde</summary><div class="g" id="metros"></div>
-<p class="nota">Si lo dejás vacío, la tela se reparte igual entre todas las prendas.</p></details></section>
-<section data-paso-de="2"><h2>Tizada</h2>
-<div id="dePC" class="sug" hidden style="margin-bottom:16px"></div>
+<section data-paso-de="1" id="elegir"><div class="cab"><h2>Elegí la tizada</h2><button id="volverT">Volver</button></div>
+<div id="dePC"></div>
+<details id="otra"><summary>No está en la lista</summary><div class="row"><button id="abrirAmk">Buscar el archivo de Audaces</button><button id="abrirFoto">Usar una foto</button><button id="aManoT">Cargar a mano</button></div></details>
+<input id="archivoAmk" type="file" hidden></section>
+<section data-paso-de="1" id="elegida"><div class="cab"><h2 id="tituloT">Tizada</h2><button id="cambiarT">Cambiar tizada</button></div>
 <label id="foto" tabindex="0"><input id="archivo" type="file" accept="image/*"><span id="fotoIn"></span></label>
-<div class="row" style="margin-top:8px"><button id="abrirAmk" class="p">Abrir tizada de Audaces (.amk)</button><input id="archivoAmk" type="file" hidden></div>
-<div class="row" id="fotoBtns" hidden style="margin-top:8px"><button id="medir">Leer medidas de la foto</button><button id="quitarFoto">Quitar foto</button></div>
+<div class="cab med"><p id="medidas"></p><button class="lapiz" id="lapizMed" aria-label="Corregir las medidas" aria-expanded="false"></button></div>
 <p class="nota" id="lectura" role="status"></p>
-<div class="g" style="margin-top:14px">
+<div id="medEdit" hidden><div class="g">
 <label>Largo (m)<input id="largo" data-k="largo" inputmode="decimal" autocomplete="off"></label>
 <label>Ancho (m)<input id="ancho" data-k="ancho" inputmode="decimal" autocomplete="off"></label>
-<label>Aprovechamiento %<input id="aprov" data-k="aprov" inputmode="decimal" autocomplete="off"></label></div></section>
+<label>Aprovechamiento %<input id="aprov" data-k="aprov" inputmode="decimal" autocomplete="off"></label></div>
+<div class="row" id="fotoBtns" hidden style="margin-top:10px"><button id="cambiarFoto">Cambiar foto</button><button id="medir">Leer medidas de la foto</button><button id="quitarFoto">Quitar foto</button></div></div>
+<div id="moldes"></div>
+<div id="masCosas"><button id="masMolde">Agregar otro molde</button>
+<details id="reparto" hidden><summary>Repartir la tela según los metros de cada molde</summary><div class="g" id="metros"></div>
+<p class="nota">Si lo dejás vacío, la tela se reparte igual entre todas las prendas.</p></details></div></section>
 
-<section data-paso-de="3"><h2>Tela y colores</h2>
+<section data-paso-de="2"><h2>Tela y colores</h2>
 <label style="margin-bottom:12px">Tela<input id="tela" data-k="tela" list="dTelas" autocomplete="off"></label><div class="sug" id="sTela"></div>
-<div class="g"><div><label for="uKG">La tela se compra por</label><div class="seg" style="margin-top:4px"><button id="uKG" data-u="KG">Kilo</button><button id="uMTS" data-u="MTS">Metro</button></div></div>
+<div class="g">
 <label id="lTotal"><span></span><input id="kgTotal" data-k="kgTotal" inputmode="decimal" autocomplete="off"></label>
 <label><span id="lPrecio"></span><input id="precio" data-k="precio" inputmode="decimal" autocomplete="off"></label></div>
 <p class="nota" id="nTela"></p>
-<label class="chk"><input type="checkbox" id="porColor" data-c="porColor"><span id="lPorColor"></span></label>
 <div id="colores"></div><div class="row" style="margin-top:12px"><button id="masColor">Agregar color</button></div>
-<details style="margin-top:8px" id="dColla"><summary>Collareta</summary><div class="g">
+<details style="margin-top:8px" id="dColla"><summary>Más opciones de tela</summary><label for="uKG">La tela se compra por</label><div class="seg" style="margin-top:4px"><button id="uKG" data-u="KG">Kilo</button><button id="uMTS" data-u="MTS">Metro</button></div>
+<label class="chk"><input type="checkbox" id="porColor" data-c="porColor"><span id="lPorColor"></span></label><h3>Collareta</h3><div class="g">
 <label>Mts por prenda<input id="collaMts" data-k="collaMts" inputmode="decimal" autocomplete="off"></label>
 <label>Ancho (cm)<input id="collaAncho" data-k="collaAncho" inputmode="decimal" autocomplete="off"></label></div></details></section>
 
-<section data-paso-de="4"><h2>Costos</h2><div id="talleres"></div>
-<h3>Corte</h3><div class="g">
+<section data-paso-de="3"><h2>Costos</h2><div id="talleres"></div>
+<details id="dCorte" style="margin-top:14px"><summary><span id="resCorte"></span></summary><div class="g">
 <label>Corte $<input id="cortador" data-k="cortador" inputmode="decimal" autocomplete="off"></label>
 <label>Gastos gral corte $<input id="gastos" data-k="gastos" inputmode="decimal" autocomplete="off"></label></div><div class="sug" id="sCorte"></div>
 <h3>Adicional</h3><div class="g">
 <label>Adicional por prenda $<input id="otros" data-k="otros" inputmode="decimal" autocomplete="off"></label>
 <label>Nombre del adicional<input id="otrosNombre" data-k="otrosNombre" autocomplete="off"></label></div>
-<div class="sug" id="sAdic"></div></section>
+<div class="sug" id="sAdic"></div></details></section>
 
-<section data-paso-de="4"><details id="dElas"><summary>Calcular elástico necesario</summary><p class="nota" style="margin-top:0">Centímetros por prenda en cada talle del primer molde. No sale en el PDF.</p><div id="elas" class="tal" style="margin-bottom:12px"></div><p id="elasTot" style="font-weight:600;margin:0"></p></details></section>
-<section data-paso-de="5"><h2>Número y fecha</h2><div class="g">
+<section data-paso-de="3"><details id="dElas"><summary>Calcular elástico necesario</summary><p class="nota" style="margin-top:0">Centímetros por prenda en cada talle del primer molde. No sale en el PDF.</p><div id="elas" class="tal" style="margin-bottom:12px"></div><p id="elasTot" style="font-weight:600;margin:0"></p></details></section>
+<section data-paso-de="4"><h2>Número y fecha</h2><div class="g">
 <label>Número<input id="numero" data-k="numero" inputmode="numeric" autocomplete="off"></label>
 <label>Fecha<input id="fecha" type="date"></label></div>
 <label style="margin-top:12px">Otros / notas para el PDF<textarea id="notas" data-k="notas"></textarea></label></section>
 </div>
 <aside><section><h2>Resultado</h2><dl id="res"></dl></section>
 <section><h2>Así sale el remito</h2><ul class="falta aviso" id="falta"></ul><div id="hoja"></div>
-</section></aside><p style="text-align:center"><button id="salir" type="button">Salir y borrar la clave de este equipo</button></p></main>
+</section></aside></main>
 <div id="barra"><div><span id="bTxt"></span><button id="atras">Atrás</button><button id="sigue" class="p">Siguiente</button><button id="guardar">Guardar</button><button id="pdf" class="p">Guardar y PDF</button></div></div>
 <div id="msg" role="status" hidden><span></span><button hidden></button></div>
 <datalist id="dMoldes"></datalist><datalist id="dTelas"></datalist><datalist id="dColores"></datalist><datalist id="dTalleres"></datalist>
-<script src="jspdf.js"></script><script src="nube.js?v=1798676211"></script>
+<script src="jspdf.js"></script><script src="nube.js?v=1798680244"></script>
 </body></html>
